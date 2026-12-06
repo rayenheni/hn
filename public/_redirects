@@ -1,0 +1,11 @@
+# Static host fallback (Netlify / Cloudflare Pages)
+/admin            /index.html   200
+/admin/*          /index.html   200
+/articles/*       /index.html   200
+/le-cabinet       /index.html   200
+/expertises       /index.html   200
+/notre-approche   /index.html   200
+/questions        /index.html   200
+/contact          /index.html   200
+/mentions-legales /index.html   200
+/confidentialite  /index.html   200

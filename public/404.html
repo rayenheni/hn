@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cabinet Maître Hanen Sayari</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        var path = window.location.pathname.replace(/^\/+/, '');
+        var target = path.indexOf('admin') === 0 ? './?admin=1' : './?from=' + encodeURIComponent(path + window.location.search);
+        window.location.replace(target);
+      })();
+    </script>
+    <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a1c12;color:#e7e0d0;font:14px/1.6 Georgia,serif;text-align:center}a{color:#c8aa74}</style>
+  </head>
+  <body>
+    <p>Redirection en cours…<br /><a href="./">Retour à l’accueil</a></p>
+  </body>
+</html>
