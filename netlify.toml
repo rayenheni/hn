@@ -1,0 +1,12 @@
+# Client-facing visual preview only. Production uses Cloudflare Pages and D1.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  VITE_PREVIEW_MODE = "true"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"

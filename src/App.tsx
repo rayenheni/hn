@@ -20,12 +20,14 @@ import AdminFaq from './admin/AdminFaq';
 import AdminContent from './admin/AdminContent';
 import AdminMessages from './admin/AdminMessages';
 import AdminSettings from './admin/AdminSettings';
+import { LanguageProvider } from './i18n/Language';
 import './index.css';
 import './pages.css';
 import './admin/admin.css';
 
 export default function App() {
-  return <ContentProvider>
+  return <LanguageProvider><ContentProvider>
+    {import.meta.env.VITE_PREVIEW_MODE === 'true' && <div role="status" style={{ background: '#f5dfaa', color: '#172719', textAlign: 'center', padding: '10px 20px', fontSize: '13px' }}>Aperçu client — formulaire et administration désactivés. Ne transmettez aucune donnée personnelle.</div>}
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -53,5 +55,5 @@ export default function App() {
         </Route>
       </Routes>
     </HashRouter>
-  </ContentProvider>;
+  </ContentProvider></LanguageProvider>;
 }

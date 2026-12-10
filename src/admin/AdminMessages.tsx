@@ -35,7 +35,7 @@ export default function AdminMessages() {
         <div className="admin-message-reply"><a className="admin-button primary" href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re : ${selected.domain} - cabinet Maître Hanen Sayari`)}`}><Icon name="mail" /> Répondre par e-mail</a><small>Une réponse par e-mail ne sera pas enregistrée ici.</small></div>
       </> : <div className="admin-inbox-placeholder"><Icon name="mail" width={30} height={30} /><h3>Sélectionnez un message</h3><p>Le contenu de la demande s’affichera ici.</p></div>}</div>
     </div> : <EmptyState icon="mail" title="Aucun message à afficher" text={messages.length ? 'Aucun message ne correspond à votre recherche.' : 'Les demandes envoyées via le formulaire de contact du site apparaîtront ici. Vous pouvez aussi les recevoir par e-mail.'} />}
-    {toDelete && <Modal title="Supprimer ce message ?" onClose={() => setToDelete(null)} size="small"><Confirm title={toDelete.name} text="Le message sera définitivement supprimé de cet appareil." onConfirm={() => { deleteMessage(toDelete.id); if (selectedId === toDelete.id) setSelectedId(null); setToDelete(null); setToast('Message supprimé.'); }} onCancel={() => setToDelete(null)} /></Modal>}
+    {toDelete && <Modal title="Supprimer ce message ?" onClose={() => setToDelete(null)} size="small"><Confirm title={toDelete.name} text="Le message sera définitivement supprimé de la base du site." onConfirm={() => { deleteMessage(toDelete.id); if (selectedId === toDelete.id) setSelectedId(null); setToDelete(null); setToast('Suppression en cours.'); }} onCancel={() => setToDelete(null)} /></Modal>}
     {toast && <Toast message={toast} onClose={() => setToast('')} />}
   </div>;
 }

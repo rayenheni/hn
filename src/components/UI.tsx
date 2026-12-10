@@ -43,7 +43,7 @@ export function CTABand({ title = 'Votre situation mérite', accent = 'une atten
 export function ContactForm({ dark = true, defaultDomain }: { dark?: boolean; defaultDomain?: string }) {
   const { content, addMessage } = useContent();
   const [status, setStatus] = useState('');
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -52,13 +52,17 @@ export function ContactForm({ dark = true, defaultDomain }: { dark?: boolean; de
     const email = String(data.get('email') || '');
     const phone = String(data.get('phone') || '');
     const message = String(data.get('message') || '');
-    addMessage({ name, email, phone, domain, message });
-    const subject = encodeURIComponent(`Demande de contact - ${domain} - ${name}`);
-    const body = encodeURIComponent(`Bonjour Maître Sayari,\n\n${message}\n\nNom : ${name}\nE-mail : ${email}\nTéléphone : ${phone || 'Non renseigné'}\nObjet : ${domain}`);
-    setStatus(`Votre demande a bien été enregistrée dans l’espace du cabinet. Votre messagerie va aussi s’ouvrir pour l’envoyer à ${content.site.email}.`);
-    form.reset();
-    window.location.href = `mailto:${content.site.email}?subject=${subject}&body=${body}`;
+    setStatus('Envoi en cours…');
+    try {
+      await addMessage({ name, email, phone, domain, message });
+      setStatus('Votre demande a été transmise au cabinet.');
+      form.reset();
+    } catch {
+      setStatus('L’envoi a échoué. Veuillez réessayer ou contacter le cabinet par e-mail.');
+    }
   };
+
+  if (import.meta.env.VITE_PREVIEW_MODE === 'true') return <p role="note" style={{ padding: '1.5rem', color: 'inherit', border: '1px solid currentColor' }}>Aperçu du site : le formulaire de contact est désactivé. N’envoyez pas de données personnelles dans cette version.</p>;
 
   return <form className={`contact-form ${dark ? '' : 'contact-form-light'}`} onSubmit={handleSubmit}>
     <div className="form-row">
@@ -70,7 +74,7 @@ export function ContactForm({ dark = true, defaultDomain }: { dark?: boolean; de
       <label>Nature de la demande <select name="domain" defaultValue={defaultDomain || 'Premier contact'}><option>Premier contact</option>{content.services.map(service => <option key={service.slug}>{service.title}</option>)}<option>Autre demande</option></select></label>
     </div>
     <label>Votre message <textarea name="message" rows={4} placeholder="Décrivez brièvement votre demande..." required /></label>
-    <div className="form-bottom"><p>Votre message ouvrira votre messagerie pour être envoyé en toute confidentialité.</p><button className="button button-gold" type="submit">Préparer mon message <Arrow /></button></div>
+    <div className="form-bottom"><p>Votre message sera transmis au cabinet. Évitez de transmettre des documents sensibles.</p><button className="button button-gold" type="submit">Envoyer mon message <Arrow /></button></div>
     {status && <p className="form-status" role="status">{status}</p>}
   </form>;
 }

@@ -27,8 +27,8 @@ export function Confidentialite() {
     <p>Le formulaire de contact permet de renseigner un nom, une adresse électronique, un numéro de téléphone facultatif, la nature de la demande et un message. Ces informations sont destinées exclusivement à répondre à votre demande.</p>
     <h2>Comment sont-elles utilisées ?</h2>
     <p>Les données servent à comprendre votre demande, vous répondre et, le cas échéant, organiser un premier rendez-vous. Elles ne sont pas vendues ni utilisées à des fins de prospection commerciale.</p>
-    <h2>Stockage sur cet appareil</h2>
-    <p>Dans cette version de démonstration, les messages envoyés depuis le formulaire sont enregistrés dans le stockage local de votre navigateur et dans l’espace d’administration du site. Ils ne sont pas transmis à un serveur extérieur par le site lui-même. Pour supprimer ces données, utilisez la fonction de réinitialisation dans l’espace d’administration ou effacez les données du site dans votre navigateur.</p>
+    <h2>Stockage des messages</h2>
+    <p>Les messages envoyés via le formulaire sont enregistrés dans la base de données du site, hébergée par Cloudflare, et accessibles aux personnes autorisées du cabinet. Contactez le cabinet pour toute demande relative à ces données.</p>
     <h2>Confidentialité professionnelle</h2>
     <p>Les échanges entre un client et son avocat sont protégés par le secret professionnel. Les informations transmises dans le cadre de cette relation sont traitées avec la discrétion requise. Ce site ne doit pas être utilisé pour transmettre des documents sensibles sans échange préalable avec le cabinet.</p>
     <h2>Vos droits</h2>
