@@ -23,7 +23,7 @@ export default function AdminSettings() {
     reader.onload = () => {
       const ok = importData(String(reader.result));
       setToast(ok ? 'Données importées avec succès.' : 'Fichier invalide. Vérifiez qu’il s’agit bien d’un export du site.');
-      if (ok) window.setTimeout(() => window.location.reload(), 1200);
+
     };
     reader.readAsText(file);
   };
@@ -42,11 +42,11 @@ export default function AdminSettings() {
       </div>
       <aside className="admin-settings-aside">
         <div className="admin-aside-box"><h3>Aperçu du portrait</h3><div className="admin-profile-preview"><img src={draft.portrait || '/images/hanen-hero.jpg'} alt="Aperçu du portrait" /><div><strong>Maître {draft.name || 'Nom'}</strong><span>{draft.role || 'Avocate'}</span><small>{draft.email}</small></div></div></div>
-        <div className="admin-aside-box"><h3>Données & sauvegarde</h3><p className="admin-aside-text">Les modifications sont stockées dans ce navigateur. Exportez un fichier pour conserver une sauvegarde.</p><button type="button" className="admin-button secondary wide" onClick={() => { exportData(); setToast('Sauvegarde exportée.'); }}><Icon name="download" /> Exporter les données</button><button type="button" className="admin-button secondary wide" onClick={() => importRef.current?.click()}><Icon name="upload" /> Importer une sauvegarde</button><input ref={importRef} hidden type="file" accept="application/json" onChange={event => { handleImport(event.target.files?.[0]); event.target.value = ''; }} /><button type="button" className="admin-button danger wide" onClick={() => setResetOpen(true)}>Réinitialiser le site</button></div>
-        <div className="admin-aside-tip"><Icon name="eye" /><p>La démonstration enregistre les données localement. Une mise en production nécessite un hébergement, une authentification réelle et une base de données.</p></div>
+        <div className="admin-aside-box"><h3>Données & sauvegarde</h3><p className="admin-aside-text">Les données sont stockées dans la base du site. L’import restaure uniquement le contenu, pas les messages.</p><button type="button" className="admin-button secondary wide" onClick={() => { exportData(); setToast('Sauvegarde exportée.'); }}><Icon name="download" /> Exporter les données</button><button type="button" className="admin-button secondary wide" onClick={() => importRef.current?.click()}><Icon name="upload" /> Importer une sauvegarde</button><input ref={importRef} hidden type="file" accept="application/json" onChange={event => { handleImport(event.target.files?.[0]); event.target.value = ''; }} /><button type="button" className="admin-button danger wide" onClick={() => setResetOpen(true)}>Réinitialiser le site</button></div>
+        <div className="admin-aside-tip"><Icon name="eye" /><p>Les modifications sont partagées avec les visiteurs après leur enregistrement.</p></div>
       </aside>
     </form>
-    {resetOpen && <Modal title="Réinitialiser toutes les données ?" onClose={() => setResetOpen(false)} size="small"><Confirm title="Retour aux contenus d’origine" text="Tous les textes, articles, messages et photos modifiés sur cet appareil seront supprimés. Pensez à exporter une sauvegarde avant de continuer." onConfirm={() => { resetData(); setResetOpen(false); setToast('Le site a été réinitialisé.'); window.setTimeout(() => window.location.reload(), 900); }} onCancel={() => setResetOpen(false)} /></Modal>}
+    {resetOpen && <Modal title="Réinitialiser toutes les données ?" onClose={() => setResetOpen(false)} size="small"><Confirm title="Retour aux contenus d’origine" text="Les textes, articles et photos seront réinitialisés. Les messages ne seront pas supprimés. Pensez à exporter une sauvegarde avant de continuer." onConfirm={() => { resetData(); setResetOpen(false); setToast('Le site a été réinitialisé.'); }} onCancel={() => setResetOpen(false)} /></Modal>}
     {toast && <Toast message={toast} onClose={() => setToast('')} />}
   </div>;
 }

@@ -46,6 +46,6 @@ export default function AdminDashboard() {
       <Link to="/admin/articles" className="admin-quick"><Icon name="download" /><div><strong>Sauvegarder le site</strong><span>Export depuis les paramètres</span></div><Icon name="arrow" /></Link>
     </div>
 
-    <div className="admin-notice"><Icon name="eye" /><div><strong>Environnement de démonstration</strong><p>Les contenus et messages sont stockés dans le navigateur de cet appareil. Pour une mise en production, connectez un service d’authentification et une base de données ou un CMS. Pensez à exporter régulièrement vos données depuis les paramètres.</p></div></div>
+    <div className="admin-notice"><Icon name="eye" /><div><strong>Stockage partagé</strong><p>Les contenus et messages sont stockés dans la base du site. Pensez à exporter régulièrement vos données depuis les paramètres.</p></div></div>
   </div>;
 }

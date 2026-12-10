@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useContent } from '../store/ContentContext';
-import { signOutAdmin } from './auth';
 import { Icon } from './AdminUI';
 import { ScaleMark } from '../components/UI';
 
@@ -18,10 +17,10 @@ const links = [
 export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(new Date());
-  const { content, messages } = useContent();
+  const { content, messages, refreshMessages } = useContent();
+  useEffect(() => { void refreshMessages(); }, []);
   const unread = messages.filter(message => !message.read).length;
   const location = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     setOpen(false);
@@ -33,8 +32,7 @@ export default function AdminLayout() {
   }, []);
 
   const logout = () => {
-    signOutAdmin();
-    navigate('/admin/login', { replace: true });
+    window.location.href = '/cdn-cgi/access/logout';
   };
 
   return <div className="admin-shell">
@@ -57,7 +55,7 @@ export default function AdminLayout() {
         <div className="admin-top-actions"><Link to="/" className="admin-top-site">Voir le site <Icon name="arrow" width={14} height={14} /></Link><span className="admin-top-date">{now.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</span><div className="admin-avatar">HS</div></div>
       </header>
       <main className="admin-content"><Outlet /></main>
-      <footer className="admin-footer"><span>Cabinet Maître {content.site.name} · Espace de gestion</span><span>Données enregistrées sur cet appareil.</span></footer>
+      <footer className="admin-footer"><span>Cabinet Maître {content.site.name} · Espace de gestion</span><span>Données enregistrées dans la base sécurisée.</span></footer>
     </div>
   </div>;
 }
