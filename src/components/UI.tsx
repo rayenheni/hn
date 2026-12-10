@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { faqs } from '../data/site';
 import type { Article } from '../data/articles';
 import { useContent } from '../store/ContentContext';
+import { useLanguage } from '../i18n/Language';
 
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return diagonal
@@ -37,7 +38,10 @@ export function PageHero({ label, title, intro, aside, number = '01' }: { label:
 }
 
 export function CTABand({ title = 'Votre situation mérite', accent = 'une attention particulière.', text = 'Le cabinet vous accueille pour un premier échange confidentiel et vous aide à identifier les prochaines étapes.' }: { title?: string; accent?: string; text?: string }) {
-  return <section className="cta-band"><div className="container cta-grid"><div><Label number="→">PREMIER ÉCHANGE</Label><h2>{title} <em>{accent}</em></h2></div><div className="cta-side"><p>{text}</p><Link className="button button-dark" to="/contact">Prendre rendez-vous <Arrow /></Link></div></div></section>;
+  const { language } = useLanguage();
+  const label = language === 'ar' ? 'تواصل أول' : language === 'en' ? 'FIRST CONVERSATION' : 'PREMIER ÉCHANGE';
+  const action = language === 'ar' ? 'حجز موعد' : language === 'en' ? 'Book an appointment' : 'Prendre rendez-vous';
+  return <section className="cta-band"><div className="container cta-grid"><div><Label number="→">{label}</Label><h2>{title} <em>{accent}</em></h2></div><div className="cta-side"><p>{text}</p><Link className="button button-dark" to="/contact">{action} <Arrow /></Link></div></div></section>;
 }
 
 export function ContactForm({ dark = true, defaultDomain }: { dark?: boolean; defaultDomain?: string }) {
