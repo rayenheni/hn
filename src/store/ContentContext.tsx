@@ -110,7 +110,13 @@ const ContentContext = createContext<ContentContextValue | null>(null);
 
 async function api(path: string, options?: RequestInit) {
   const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...options?.headers }, cache: 'no-store' });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const isJson = response.headers.get('content-type')?.includes('application/json');
+  if (!response.ok || !isJson) {
+    const err = new Error(`HTTP ${response.status}`) as Error & { status?: number; isJson?: boolean };
+    err.status = response.status;
+    err.isJson = Boolean(isJson);
+    throw err;
+  }
   return response.json();
 }
 
@@ -118,7 +124,6 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<Content>(defaultContent);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
   const contentRef = useRef(content);
   const queue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
@@ -128,9 +133,8 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       if (!cancelled) { if (data) { contentRef.current = data; setContent(data); } setLoading(false); }
     }).catch(() => {
       if (!cancelled) {
-        // The Vite development server does not run Cloudflare Pages Functions.
-        // Keep the real interface available locally with bundled default content.
-        if (!import.meta.env.DEV) setLoadError(true);
+        // Static/Netlify hosting or Vite dev does not run Cloudflare Pages Functions.
+        // Fall back gracefully to bundled default content.
         setLoading(false);
       }
     });
@@ -167,7 +171,29 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       saveSteps: steps => save(current => ({ ...current, steps })),
       saveValues: values => save(current => ({ ...current, values })),
       saveTimeline: timeline => save(current => ({ ...current, timeline })),
-      addMessage: async message => { await api('/api/messages', { method: 'POST', body: JSON.stringify(message) }); },
+      addMessage: async message => {
+        try {
+          await api('/api/messages', { method: 'POST', body: JSON.stringify(message) });
+        } catch (error) {
+          const err = error as { status?: number; isJson?: boolean };
+          const endpointMissing = err.status === 404 || err.status === 405 || err.isJson === false;
+          if (import.meta.env.DEV || !endpointMissing) throw error;
+          const body = new URLSearchParams({
+            'form-name': 'contact',
+            name: message.name,
+            email: message.email,
+            phone: message.phone,
+            domain: message.domain,
+            message: message.message,
+          });
+          const response = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString(),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+      },
       markMessage: (id, read) => { void changeMessage(id, 'PATCH', JSON.stringify({ read })); },
       deleteMessage: id => { void changeMessage(id, 'DELETE'); },
       exportData: () => {
@@ -185,7 +211,6 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     };
   }, [content, messages]);
   if (loading) return <p>Chargement du site…</p>;
-  if (loadError) return <p>Impossible de charger le site. Veuillez réessayer ultérieurement.</p>;
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }
 
