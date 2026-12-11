@@ -14,7 +14,7 @@ export default function Home() {
         <h1 id="hero-title" className="hero-title entrance">Maître<br /><span>{site.name}</span></h1>
         <p className="hero-script entrance">{site.heroScript} <em>{site.heroScriptAccent}</em></p>
         <p className="hero-description entrance">{site.heroDescription}</p>
-        <div className="hero-actions entrance"><Link className="button button-gold" to="/contact">Prendre rendez-vous <Arrow /></Link><Link className="text-link" to="/le-cabinet">Découvrir le cabinet <span>↗</span></Link></div>
+        <div className="hero-actions entrance"><Link className="button button-gold" to="/contact">Prendre rendez-vous <Arrow /></Link><Link className="text-link" to="/le-cabinet">Découvrir le cabinet <Arrow diagonal /></Link></div>
       </div>
       <a className="scroll-cue" href="#cabinet" aria-label="Découvrir le cabinet" onClick={event => { event.preventDefault(); document.getElementById('cabinet')?.scrollIntoView({ behavior: 'smooth' }); }}><span>FAIRE DÉFILER</span><span className="scroll-line" /></a><div className="hero-bottom-rule" />
     </section>

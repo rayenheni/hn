@@ -43,7 +43,7 @@ export function CTABand({ title = 'Votre situation mérite', accent = 'une atten
   const { language } = useLanguage();
   const label = language === 'ar' ? 'تواصل أول' : language === 'en' ? 'FIRST CONVERSATION' : 'PREMIER ÉCHANGE';
   const action = language === 'ar' ? 'حجز موعد' : language === 'en' ? 'Book an appointment' : 'Prendre rendez-vous';
-  return <section className="cta-band"><div className="container cta-grid"><div><Label number="→">{label}</Label><h2>{title} <em>{accent}</em></h2></div><div className="cta-side"><p>{text}</p><Link className="button button-dark" to="/contact">{action} <Arrow /></Link></div></div></section>;
+  return <section className="cta-band"><div className="container cta-grid"><div><Label number="01">{label}</Label><h2>{title} <em>{accent}</em></h2></div><div className="cta-side"><p>{text}</p><Link className="button button-dark" to="/contact">{action} <Arrow /></Link></div></div></section>;
 }
 
 const consultationModes = ['Au cabinet', 'Visioconférence', 'Téléphone'] as const;

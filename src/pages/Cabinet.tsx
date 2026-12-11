@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useContent } from '../store/ContentContext';
-import { CTABand, Label, PageHero, PortraitCard, SectionTop } from '../components/UI';
+import { Arrow, CTABand, Label, PageHero, PortraitCard, SectionTop } from '../components/UI';
 
 export default function Cabinet() {
   const { content } = useContent();
@@ -17,7 +17,7 @@ export default function Cabinet() {
           <p>{site.aboutP2}</p>
           <p>L’objectif est simple : vous permettre de comprendre vos droits, d’identifier les options qui s’offrent à vous et de prendre des décisions éclairées, à chaque étape de votre dossier.</p>
           <div className="profile-points">{content.values.slice(0, 3).map(value => <div key={value.title}><strong>{value.title}</strong><span>{value.text}</span></div>)}</div>
-          <Link className="underlined-link" to="/contact">Échanger avec le cabinet →</Link>
+          <Link className="underlined-link" to="/contact">Échanger avec le cabinet <Arrow diagonal /></Link>
         </div>
       </div>
       <div className="cabinet-gallery reveal">

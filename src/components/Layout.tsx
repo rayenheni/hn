@@ -117,7 +117,7 @@ export default function Layout() {
         <nav className={`nav ${menuOpen ? 'nav-mobile-open' : ''}`} aria-label={local('Navigation principale', 'Main navigation', 'التصفح الرئيسي')}>
           {navigation.map((item, index) => <NavLink key={item.to} to={item.to} className={({ isActive }) => `nav-link ${isActive ? 'nav-active' : ''}`}>{labels[index]}</NavLink>)}
           <Link className="nav-contact" to="/contact">{local('Prendre rendez-vous', 'Contact us', 'اتصل بنا')} <Arrow diagonal /></Link>
-          <div className="nav-mobile-contact"><span>{local('Un premier échange confidentiel', 'A confidential first conversation', 'تواصل أول في إطار من السرية')}</span><a href={`mailto:${site.email}`} dir="ltr">{site.email}</a><a href="./?admin=1" className="nav-mobile-admin">{local('Espace du cabinet', 'Firm administration', 'إدارة المكتب')} →</a></div>
+          <div className="nav-mobile-contact"><span>{local('Un premier échange confidentiel', 'A confidential first conversation', 'تواصل أول في إطار من السرية')}</span><a href={`mailto:${site.email}`} dir="ltr">{site.email}</a><a href="./?admin=1" className="nav-mobile-admin">{local('Espace du cabinet', 'Firm administration', 'إدارة المكتب')}</a></div>
         </nav>
         <div className="language-selector" role="group" aria-label={local('Choisir la langue', 'Choose language', 'اختيار اللغة')}>
           {([
