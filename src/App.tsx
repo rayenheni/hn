@@ -20,14 +20,26 @@ import AdminFaq from './admin/AdminFaq';
 import AdminContent from './admin/AdminContent';
 import AdminMessages from './admin/AdminMessages';
 import AdminSettings from './admin/AdminSettings';
-import { LanguageProvider } from './i18n/Language';
+import { LanguageProvider, useLanguage } from './i18n/Language';
+import '@fontsource/noto-kufi-arabic/arabic-400.css';
+import '@fontsource/noto-kufi-arabic/arabic-600.css';
 import './index.css';
 import './pages.css';
 import './admin/admin.css';
 
+function PreviewNotice() {
+  const { language } = useLanguage();
+  const messages = {
+    fr: 'Aperçu client — formulaire et administration désactivés. Ne transmettez aucune donnée personnelle.',
+    en: 'Client preview — contact form and administration are disabled. Do not submit personal information.',
+    ar: 'معاينة للعميل — نموذج الاتصال وإدارة الموقع معطلان. يُرجى عدم إرسال بيانات شخصية.',
+  };
+  return <div role="status" className="preview-notice">{messages[language]}</div>;
+}
+
 export default function App() {
   return <LanguageProvider><ContentProvider>
-    {import.meta.env.VITE_PREVIEW_MODE === 'true' && <div role="status" style={{ background: '#f5dfaa', color: '#172719', textAlign: 'center', padding: '10px 20px', fontSize: '13px' }}>Aperçu client — formulaire et administration désactivés. Ne transmettez aucune donnée personnelle.</div>}
+    {import.meta.env.VITE_PREVIEW_MODE === 'true' && <PreviewNotice />}
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>

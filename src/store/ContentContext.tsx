@@ -126,7 +126,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     api('/api/content').then(data => {
       if (!cancelled) { if (data) { contentRef.current = data; setContent(data); } setLoading(false); }
-    }).catch(() => { if (!cancelled) { setLoadError(true); setLoading(false); } });
+    }).catch(() => {
+      if (!cancelled) {
+        // The Vite development server does not run Cloudflare Pages Functions.
+        // Keep the real interface available locally with bundled default content.
+        if (!import.meta.env.DEV) setLoadError(true);
+        setLoading(false);
+      }
+    });
     return () => { cancelled = true; };
   }, []);
 
