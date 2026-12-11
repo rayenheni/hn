@@ -24,10 +24,12 @@ export function SectionTop({ number, children, aside }: { number: string; childr
 }
 
 export function PageHero({ label, title, intro, aside, number = '01' }: { label: string; title: ReactNode; intro: string; aside?: ReactNode; number?: string }) {
+  const { language } = useLanguage();
+  const home = language === 'ar' ? 'الرئيسية' : language === 'en' ? 'Home' : 'Accueil';
   return <section className="page-hero">
     <div className="page-hero-glow" aria-hidden="true" />
     <div className="container">
-      <div className="page-crumb"><Link to="/">Accueil</Link><span>/</span><span>{label}</span></div>
+      <div className="page-crumb"><Link to="/">{home}</Link><span>/</span><span>{label}</span></div>
       <div className="page-hero-grid">
         <div className="reveal"><Label number={number}>{label}</Label><h1>{title}</h1></div>
         <div className="page-hero-aside reveal"><p>{intro}</p>{aside}</div>
@@ -44,9 +46,13 @@ export function CTABand({ title = 'Votre situation mérite', accent = 'une atten
   return <section className="cta-band"><div className="container cta-grid"><div><Label number="→">{label}</Label><h2>{title} <em>{accent}</em></h2></div><div className="cta-side"><p>{text}</p><Link className="button button-dark" to="/contact">{action} <Arrow /></Link></div></div></section>;
 }
 
+const consultationModes = ['Au cabinet', 'Visioconférence', 'Téléphone'] as const;
+
 export function ContactForm({ dark = true, defaultDomain }: { dark?: boolean; defaultDomain?: string }) {
   const { content, addMessage } = useContent();
   const [status, setStatus] = useState('');
+  const [isError, setIsError] = useState(false);
+  const [mode, setMode] = useState<string>(consultationModes[0]);
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -55,14 +61,18 @@ export function ContactForm({ dark = true, defaultDomain }: { dark?: boolean; de
     const name = String(data.get('name') || '');
     const email = String(data.get('email') || '');
     const phone = String(data.get('phone') || '');
-    const message = String(data.get('message') || '');
+    const rawMessage = String(data.get('message') || '').trim();
+    const message = `[Mode souhaité : ${mode}]\n\n${rawMessage}`;
+    setIsError(false);
     setStatus('Envoi en cours…');
     try {
       await addMessage({ name, email, phone, domain, message });
-      setStatus('Votre demande a été transmise au cabinet.');
+      setStatus('Votre demande a bien été transmise au cabinet. Une réponse vous sera apportée sous 24 à 48h ouvrées.');
       form.reset();
+      setMode(consultationModes[0]);
     } catch {
-      setStatus('L’envoi a échoué. Veuillez réessayer ou contacter le cabinet par e-mail.');
+      setIsError(true);
+      setStatus('L’envoi a échoué. Veuillez réessayer ou contacter le cabinet directement par e-mail.');
     }
   };
 
@@ -77,9 +87,25 @@ export function ContactForm({ dark = true, defaultDomain }: { dark?: boolean; de
       <label>Votre numéro <span className="optional">(facultatif)</span><input name="phone" type="tel" autoComplete="tel" placeholder="Votre numéro" /></label>
       <label>Nature de la demande <select name="domain" defaultValue={defaultDomain || 'Premier contact'}><option>Premier contact</option>{content.services.map(service => <option key={service.slug}>{service.title}</option>)}<option>Autre demande</option></select></label>
     </div>
+    <div className="form-mode-group" role="group" aria-label="Format d'échange souhaité">
+      <span className="form-mode-label">Format d’échange souhaité</span>
+      <div className="form-mode-options">
+        {consultationModes.map(item => (
+          <button
+            key={item}
+            type="button"
+            className={`form-mode-pill ${mode === item ? 'is-active' : ''}`}
+            aria-pressed={mode === item}
+            onClick={() => setMode(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+    </div>
     <label>Votre message <textarea name="message" rows={4} placeholder="Décrivez brièvement votre demande..." required /></label>
-    <div className="form-bottom"><p>Votre message sera transmis au cabinet. Évitez de transmettre des documents sensibles.</p><button className="button button-gold" type="submit">Envoyer mon message <Arrow /></button></div>
-    {status && <p className="form-status" role="status">{status}</p>}
+    <div className="form-bottom"><p>Réponse confidentielle sous 24 à 48h ouvrées. Évitez de transmettre des documents sensibles.</p><button className="button button-gold" type="submit">Envoyer mon message <Arrow /></button></div>
+    {status && <p className={`form-status ${isError ? 'is-error' : ''}`} role="status">{status}</p>}
   </form>;
 }
 

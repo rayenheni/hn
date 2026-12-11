@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Arrow, ArticleCard, Label } from '../components/UI';
 import { useContent } from '../store/ContentContext';
@@ -9,12 +9,25 @@ export default function ArticleDetail() {
   const articles = content.articles.filter(item => item.status !== 'draft');
   const article = articles.find(item => item.slug === slug);
   const [copied, setCopied] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) { setProgress(0); return; }
+      setProgress(Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)));
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    return () => window.removeEventListener('scroll', updateProgress);
+  }, [slug]);
 
   if (!article) return <section className="not-found section-pad"><div className="container"><span>404</span><h1>Cet article est<br /><em>introuvable.</em></h1><p>Le contenu recherché a peut-être été déplacé. Retrouvez toutes nos analyses dans le journal du cabinet.</p><Link className="button button-gold" to="/articles">Retour aux articles <Arrow /></Link></div></section>;
 
   const related = articles.filter(item => item.slug !== article.slug && item.category === article.category);
   const fallback = articles.filter(item => item.slug !== article.slug && item.category !== article.category);
   const suggestions = [...related, ...fallback].slice(0, 3);
+  const headings = article.sections.map((section, index) => ({ heading: section.heading, id: `section-${index}` })).filter(item => Boolean(item.heading));
 
   const copyLink = async () => {
     try {
@@ -27,6 +40,7 @@ export default function ArticleDetail() {
   };
 
   return <>
+    <div className="reading-progress" aria-hidden="true"><div className="reading-progress-bar" style={{ width: `${progress}%` }} /></div>
     <article>
       <header className="article-hero">
         <div className="container">
@@ -42,12 +56,27 @@ export default function ArticleDetail() {
 
       <div className="container article-layout">
         <aside className="article-aside reveal">
+          {headings.length > 0 && (
+            <nav className="article-toc" aria-label="Sommaire de l'article">
+              <Label number="§">SOMMAIRE</Label>
+              <ol>
+                {headings.map((item, idx) => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' })}>
+                      <span>0{idx + 1}</span>
+                      {item.heading}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
           <div className="takeaways"><Label number="→">À RETENIR</Label><ul>{article.takeaways.map(point => <li key={point}>{point}</li>)}</ul><div className="takeaway-note"><span>Besoin d’un conseil personnalisé ?</span><Link to="/contact">Parler au cabinet <Arrow diagonal /></Link></div></div>
           <Link className="article-back" to="/articles">← Tous les articles</Link>
         </aside>
         <div className="article-content reveal">
           <div className="article-intro-rule"><span>Lecture</span><span>{article.readTime}</span></div>
-          {article.sections.map((section, index) => <section key={`${section.heading}-${index}`}>
+          {article.sections.map((section, index) => <section key={`${section.heading}-${index}`} id={`section-${index}`}>
             {section.heading && <h2>{section.heading}</h2>}
             {section.paragraphs?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
             {section.list && <ul className="article-list">{section.list.map(item => <li key={item}>{item}</li>)}</ul>}

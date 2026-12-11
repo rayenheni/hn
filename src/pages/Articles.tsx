@@ -18,7 +18,12 @@ export default function Articles() {
       const matchesSearch = !search || `${article.title} ${article.excerpt} ${article.category}`.toLocaleLowerCase('fr').includes(search);
       return matchesCategory && matchesSearch;
     });
-  }, [query, category]);
+  }, [articles, query, category]);
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    articles.forEach(article => map.set(article.category, (map.get(article.category) || 0) + 1));
+    return map;
+  }, [articles]);
   const listing = isFiltering ? results : results.filter(article => article.slug !== featured.slug);
 
   return <>
@@ -35,7 +40,7 @@ export default function Articles() {
     <section className="journal-index section-pad"><div className="container">
       <div className="index-heading reveal"><div><Label number="03">{isFiltering ? 'VOS RÉSULTATS' : 'TOUTES LES PUBLICATIONS'}</Label><h2>{isFiltering ? 'Vos résultats.' : 'Le journal du cabinet.'}</h2></div><p>{isFiltering ? `${results.length} article${results.length > 1 ? 's' : ''} correspondant à votre recherche.` : 'Prenez le temps de comprendre avant d’agir. Ces articles ne remplacent pas un conseil personnalisé.'}</p></div>
       <div className="article-toolbar reveal">
-        <div className="category-filters" aria-label="Filtrer par thématique">{articleCategories.map(item => <button type="button" key={item} className={category === item ? 'is-active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div>
+        <div className="category-filters" aria-label="Filtrer par thématique">{articleCategories.map(item => <button type="button" key={item} className={category === item ? 'is-active' : ''} onClick={() => setCategory(item)}>{item} <span>({item === 'Tous' ? articles.length : (counts.get(item) || 0)})</span></button>)}</div>
         <label className="article-search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" /><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg><input type="search" placeholder="Rechercher un sujet..." value={query} onChange={event => setQuery(event.target.value)} aria-label="Rechercher un article" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Effacer la recherche">×</button>}</label>
       </div>
       {listing.length > 0 ? <div className="article-grid article-grid-index">{listing.map(article => <div className="reveal" key={article.slug}><ArticleCard article={article} /></div>)}</div> : <div className="article-empty"><span>◦</span><h3>Aucun article ne correspond à votre recherche.</h3><p>Essayez un autre mot-clé ou parcourez toutes les thématiques.</p><button className="underlined-link" type="button" onClick={() => { setQuery(''); setCategory('Tous'); }}>Réinitialiser les filtres <Arrow diagonal /></button></div>}

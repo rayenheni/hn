@@ -20,8 +20,49 @@ const navLabels: Record<Language, string[]> = {
 };
 
 function ScrollManager() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1);
+      const timer = window.setTimeout(() => {
+        const target = document.getElementById(id);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+        else window.scrollTo(0, 0);
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
+
+function RevealObserver({ trigger }: { trigger: string }) {
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+    if (!nodes.length) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      nodes.forEach(node => node.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.04, rootMargin: '0px 0px 80px 0px' },
+    );
+    nodes.forEach(node => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 1.05) node.classList.add('is-visible');
+      else observer.observe(node);
+    });
+    return () => observer.disconnect();
+  }, [trigger]);
   return null;
 }
 
@@ -64,7 +105,9 @@ export default function Layout() {
   }, [menuOpen]);
 
   return <div className="site-shell">
+    <a className="skip-link" href="#main-content">{local('Aller au contenu principal', 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}</a>
     <ScrollManager />
+    <RevealObserver trigger={`${pathname}-${language}`} />
     <header className={`site-header ${(scrolled || !isHome) && !menuOpen ? 'header-scrolled' : ''} ${menuOpen ? 'header-menu-open' : ''}`}>
       <div className="header-inner">
         <Link className="brand" to="/" aria-label={local(`${site.name}, retour à l’accueil`, `${site.name}, return home`, `${lawyerName}، العودة إلى الرئيسية`)}>
@@ -76,12 +119,30 @@ export default function Layout() {
           <Link className="nav-contact" to="/contact">{local('Prendre rendez-vous', 'Contact us', 'اتصل بنا')} <Arrow diagonal /></Link>
           <div className="nav-mobile-contact"><span>{local('Un premier échange confidentiel', 'A confidential first conversation', 'تواصل أول في إطار من السرية')}</span><a href={`mailto:${site.email}`} dir="ltr">{site.email}</a><a href="./?admin=1" className="nav-mobile-admin">{local('Espace du cabinet', 'Firm administration', 'إدارة المكتب')} →</a></div>
         </nav>
-        <label className="language-selector"><span className="sr-only">{local('Langue', 'Language', 'اللغة')}</span><select value={language} onChange={event => setLanguage(event.target.value as Language)} aria-label={local('Choisir la langue', 'Choose language', 'اختيار اللغة')}><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></label>
+        <div className="language-selector" role="group" aria-label={local('Choisir la langue', 'Choose language', 'اختيار اللغة')}>
+          {([
+            ['fr', 'FR', 'Français'],
+            ['en', 'EN', 'English'],
+            ['ar', 'ع', 'العربية'],
+          ] as const).map(([code, short, full]) => (
+            <button
+              key={code}
+              type="button"
+              className={`language-option ${language === code ? 'is-active' : ''}`}
+              aria-pressed={language === code}
+              aria-label={full}
+              lang={code}
+              onClick={() => setLanguage(code)}
+            >
+              {short}
+            </button>
+          ))}
+        </div>
         <button className={`menu-toggle ${menuOpen ? 'is-open' : ''}`} type="button" aria-label={menuOpen ? local('Fermer le menu', 'Close menu', 'إغلاق القائمة') : local('Ouvrir le menu', 'Open menu', 'فتح القائمة')} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button>
       </div>
     </header>
 
-    <main key={`${pathname}-${language}`} className="page-main">{language === 'fr' ? <Outlet /> : <LocalizedPages />}</main>
+    <main id="main-content" key={`${pathname}-${language}`} className="page-main">{language === 'fr' ? <Outlet /> : <LocalizedPages />}</main>
 
     <footer className="footer footer-rich">
       <div className="container footer-top">
